@@ -25,6 +25,11 @@ from tkinter import filedialog
 def loadFile(filename):
     ds = sitk.ReadImage(filename)
     img_array = sitk.GetArrayFromImage(ds)
+    if img_array.ndim == 4:
+        # Multi-channel image (e.g. some DSA files) has shape
+        # (frames, height, width, channels); keep the first channel
+        # so the grayscale pipeline below works unchanged.
+        img_array = img_array[:, :, :, 0]
     frame_num, width, height = img_array.shape
     return img_array, frame_num, width, height
 
